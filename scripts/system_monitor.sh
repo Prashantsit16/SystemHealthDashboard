@@ -17,7 +17,7 @@ DISK_USAGE=$(df / | awk 'NR==2 {print $5}' | sed 's/%//')
 LOGGED_USERS=$(who | wc -l)
 
 # Number of running processes
-RUNNING_PROCESSES=$(ps aux | wc -l)
+RUNNING_PROCESSES=$(($(ps aux | wc -l)-1)) 
 
 # System uptime
 UPTIME=$(uptime -p)
@@ -39,4 +39,8 @@ EOL
 mkdir -p ../logs
 echo "[$TIMESTAMP] CPU: $CPU_USAGE% | Memory: $MEMORY_USAGE% | Disk: $DISK_USAGE% | Users: $LOGGED_USERS" >> ../logs/system_health.log
 
-echo "System stats updated at $TIMESTAMP"
+if (( $(echo "$CPU_USAGE > 90" | bc -l) )); then
+       echo "[$TIMESTAMP] WARNING: High CPU usage detected: $CPU_USAGE%" >> ../logs/system_health.log
+   fi
+   
+echo "System stats updated at $TIMESTAMP" 
